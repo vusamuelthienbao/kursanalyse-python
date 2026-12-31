@@ -355,7 +355,13 @@ def plot_stock(stock_kurse: dict[str, list[tuple[str, float]]], stock: str, kzs:
     min_price = min(data["price"])
 
     # 1. chart: stock price, mas, signals, investment state
-    fig, ax = plt.subplots(3, 1, sharex=True, layout='constrained', figsize=(12, 8.5), gridspec_kw={"height_ratios": [3, 1.6, 1]})
+    fig, ax = plt.subplots(
+        3, 1,
+        sharex=True,
+        layout='constrained',
+        figsize=(12, 8.5),
+        gridspec_kw={"height_ratios": [3, 1.6, 1]}
+    )
 
     ax[0].set_ylabel("Preis")
     ax[0].set_title(f"{stock} · MA-Crossover 5/20 vs. Buy & Hold · {start_date} - {end_date}")
@@ -368,17 +374,36 @@ def plot_stock(stock_kurse: dict[str, list[tuple[str, float]]], stock: str, kzs:
     ax[0].plot(data["time"], data["mal"], color="#a0aec0", lw=1.4, label="MA 20")
 
     # buy and sell signals
-    ax[0].scatter(data["time_buy_iso"], data["price_buy"], marker="^", label="Kauf", color="#2f855a", edgecolors="white", s=70, zorder=5)
-    ax[0].scatter(data["time_sell_iso"], data["price_sell"], marker="v", label="Verkauf", color="#c53030", edgecolors="white", s=70, zorder=5)
+    ax[0].scatter(
+        data["time_buy_iso"], data["price_buy"],
+        marker="^", label="Kauf",
+        color="#2f855a", edgecolors="white",
+        s=70, zorder=5
+    )
+    ax[0].scatter(
+        data["time_sell_iso"], data["price_sell"],
+        marker="v", label="Verkauf",
+        color="#c53030", edgecolors="white",
+        s=70, zorder=5
+    )
 
     # investment state
-    ax[0].fill_between(data["time"], min_price, max_price, where=[n == 1 for n in data["investment_state"]], step="post", color="#2f855a",
-                   alpha=0.07, linewidth=0, zorder=0, label="investiert")
+    ax[0].fill_between(
+        data["time"], min_price, max_price,
+        where=[n == 1 for n in data["investment_state"]],
+        step="post", color="#2f855a", alpha=0.07,
+        linewidth=0, zorder=0, label="investiert"
+    )
 
-    ax[0].text(0.99, 0.04, f"{'Sharpe (Aktie)':<16}{sharpe:>7.2f}\n{'Max. DD':<16}{max_dd:>7.1%}\n{'Strategie':<16}{strategie:>7.1%}\n{'Halten':<16}{buy_and_hold:>7.1%}", transform=ax[0].transAxes,
-           ha="right", va="bottom",
-           family="monospace", fontsize=9, multialignment="left",
-           bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#cbd5e0"))
+    ax[0].text(
+        0.99, 0.04,
+        f"{'Sharpe (Aktie)':<16}{sharpe:>7.2f}\n{'Max. DD':<16}{max_dd:>7.1%}"
+        f"\n{'Strategie':<16}{strategie:>7.1%}\n{'Halten':<16}{buy_and_hold:>7.1%}",
+        transform=ax[0].transAxes,
+        ha="right", va="bottom",
+        family="monospace", fontsize=9, multialignment="left",
+        bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#cbd5e0")
+    )
 
     # 2. chart: cumulative return of strategy and buy & hold
     ax[1].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
@@ -394,14 +419,21 @@ def plot_stock(stock_kurse: dict[str, list[tuple[str, float]]], stock: str, kzs:
     ax[2].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax[2].yaxis.set_major_locator(MaxNLocator(8))   # Maximale Anzahl der Achsenwerte
     ax[2].plot(data["time"], data["drawdown_bh"], color="#718096", ls="--", label="Buy & Hold")
-    ax[2].fill_between(data["time"], data["drawdown_s"], 0,
-                   color="#c53030", alpha=0.30, linewidth=0, label="Strategie")
+    ax[2].fill_between(
+        data["time"], data["drawdown_s"], 0,
+        color="#c53030", alpha=0.30,
+        linewidth=0, label="Strategie"
+    )
 
     for number in range(3):
         ax[number].legend()
 
-    fig.text(0.01, -0.01, "Quelle: Synthetisch erstellte Daten - Signal am Schlusskurs, Position ab Folgetag; keine Transaktionskosten, Zins 0.",
-         fontsize=8, color="#718096", ha="left", va="top")
+    fig.text(
+        0.01, -0.01,
+        "Quelle: Synthetisch erstellte Daten - Signal am Schlusskurs, "
+        "Position ab Folgetag; keine Transaktionskosten, Zins 0.",
+        fontsize=8, color="#718096", ha="left", va="top"
+    )
 
     PLOT_ORDNER.mkdir(parents=True, exist_ok=True)
     fig.savefig(PLOT_ORDNER / f"chart_{stock}_{start_date}_{end_date}.png", dpi=150, bbox_inches="tight")
@@ -426,12 +458,19 @@ def main() -> None:
 
     # 3. Create Ranking table
     # 3.1 Columns and Separator
-    print(f"{'Ticker':<15}{'Sharpe':>15}{'Max. Drawdown':>15}{'Strategie':>15}{'Halten':>15}")
+    print(
+        f"{'Ticker':<15}{'Sharpe':>15}{'Max. Drawdown':>15}"
+        f"{'Strategie':>15}{'Halten':>15}"
+    )
     print("-" * 75)
 
     # 3.2 Whole rows through a loop
     for stock in stocks_ranked:
-        print(f"{stock['ticker']:<15}{stock['sharpe']:>15.2f}{stock['max_dd']:>15.1%}{stock['strategie']:>15.1%}{stock['halten']:>15.1%}")
+        print(
+            f"{stock['ticker']:<15}{stock['sharpe']:>15.2f}"
+            f"{stock['max_dd']:>15.1%}{stock['strategie']:>15.1%}"
+            f"{stock['halten']:>15.1%}"
+        )
 
     # 4. Bonus: Charts
     for single_stock in stocks_ranked:
