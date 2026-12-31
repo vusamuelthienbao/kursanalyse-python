@@ -96,25 +96,29 @@ def kennzahlen(r: list[float]) -> dict[str, float]:
 
 
 # ── Ticket 3 ─────────────────────────────────────────────────────────────
+def drawdown_reihe(preise: list[float]) -> list[float]:
+    """Für eine Preisliste wird eine Drawdownliste erstellt und ausgegeben."""
+    dd = []
+    max_preise = preise[0]
+
+    for price in preise:
+
+        if price > max_preise:
+            max_preise = price
+
+        curr_drawdown = ((price - max_preise) / max_preise)
+        dd.append(curr_drawdown)
+    return dd
+
+
 def max_drawdown(preise: list[float]) -> float:
     """Größter prozentualer Rückgang vom bisherigen Höchststand, als negative Zahl.
 
     [100, 120, 90, 130] -> 90/120 - 1 = -0.25
     Steigt der Kurs nur, ist das Ergebnis 0.0.
     """
-
-    max_preise = preise[0]
-    drawdown = 0.0
-
-    for preis in preise:
-
-        if preis > max_preise:
-            max_preise = preis
-
-        curr_drawdown = ((preis - max_preise) / max_preise)
-        drawdown = min(drawdown, curr_drawdown)
-
-    return drawdown
+    dd_reihe = drawdown_reihe(preise=preise)
+    return min(dd_reihe)
 
 
 # ── Ticket 4 ─────────────────────────────────────────────────────────────
@@ -261,21 +265,6 @@ def ranking(kurse: dict[str, list[tuple[str, float]]]) -> list[dict]:
 
     # sorting dicts by sharpe descending
     return sorted(ranking_output, key=lambda d: d["sharpe"], reverse=True)
-
-
-def drawdown_reihe(preise: list[float]) -> list[float]:
-    """Für eine Preisliste wird eine Drawdownliste erstellt und ausgegeben."""
-    dd = []
-    max_preise = preise[0]
-
-    for price in preise:
-
-        if price > max_preise:
-            max_preise = price
-
-        curr_drawdown = ((price - max_preise) / max_preise)
-        dd.append(curr_drawdown)
-    return dd
 
 
 def chart_daten(kurse: dict[str, list[tuple[str, float]]], stock: str) -> dict[str, list]:
