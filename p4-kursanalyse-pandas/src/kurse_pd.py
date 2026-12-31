@@ -250,7 +250,11 @@ def plot_chart(preise: pd.Series, ticker: str, info_series: pd.DataFrame, info_k
     strategie = info_kzl["strategie"]
     buy_and_hold = info_kzl["halten"]
 
-    fig, ax = plt.subplots(3, 1, sharex=True, layout='constrained', figsize=(12, 8.5), gridspec_kw={"height_ratios": [3, 1.6, 1]})
+    fig, ax = plt.subplots(
+        3, 1,
+        sharex=True, layout='constrained',
+        figsize=(12, 8.5), gridspec_kw={"height_ratios": [3, 1.6, 1]}
+    )
 
     ax[0].set_ylabel("Preis")
     ax[0].set_title(f"{ticker} · MA-Crossover 5/20 vs. Buy & Hold · {start_date} - {end_date}")
@@ -263,17 +267,36 @@ def plot_chart(preise: pd.Series, ticker: str, info_series: pd.DataFrame, info_k
     ax[0].plot(info_series.index, info_series["ma20"], color="#a0aec0", lw=1.4, label="MA 20")
 
     # buy and sell signals
-    ax[0].scatter(info_series.index, info_series["price_buy"], marker="^", label="Kauf", color="#2f855a", edgecolors="white", s=70, zorder=5)
-    ax[0].scatter(info_series.index, info_series["price_sell"], marker="v", label="Verkauf", color="#c53030", edgecolors="white", s=70, zorder=5)
+    ax[0].scatter(
+        info_series.index, info_series["price_buy"],
+        marker="^", label="Kauf", color="#2f855a",
+        edgecolors="white", s=70, zorder=5
+    )
+    ax[0].scatter(
+        info_series.index, info_series["price_sell"],
+        marker="v", label="Verkauf", color="#c53030",
+        edgecolors="white", s=70, zorder=5
+    )
 
     # investment state
-    ax[0].fill_between(info_series.index, min_price, max_price, where=info_series["inv_state"] == 1, step="post", color="#2f855a",
-                    alpha=0.07, linewidth=0, zorder=0, label="investiert")
+    ax[0].fill_between(
+        info_series.index, min_price, max_price,
+        where=info_series["inv_state"] == 1, step="post",
+        color="#2f855a", alpha=0.07, linewidth=0,
+        zorder=0, label="investiert"
+    )
 
-    ax[0].text(0.99, 0.04, f"{'Sharpe (Aktie)':<16}{sharpe:>7.2f}\n{'Max. DD':<16}{max_dd:>7.1%}\n{'Strategie':<16}{strategie:>7.1%}\n{'Halten':<16}{buy_and_hold:>7.1%}", transform=ax[0].transAxes,
-            ha="right", va="bottom",
-            family="monospace", fontsize=9, multialignment="left",
-            bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#cbd5e0"))
+    ax[0].text(
+        0.99, 0.04,
+        f"{'Sharpe (Aktie)':<16}{sharpe:>7.2f}"
+        f"\n{'Max. DD':<16}{max_dd:>7.1%}"
+        f"\n{'Strategie':<16}{strategie:>7.1%}"
+        f"\n{'Halten':<16}{buy_and_hold:>7.1%}",
+        transform=ax[0].transAxes,
+        ha="right", va="bottom",
+        family="monospace", fontsize=9, multialignment="left",
+        bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#cbd5e0")
+    )
 
     # 2. chart: cumulative return of strategy and buy & hold
     ax[1].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
@@ -289,14 +312,20 @@ def plot_chart(preise: pd.Series, ticker: str, info_series: pd.DataFrame, info_k
     ax[2].yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax[2].yaxis.set_major_locator(MaxNLocator(8))   # Maximale Anzahl der Achsenwerte
     ax[2].plot(info_series.index, info_series["dd_h"], color="#718096", ls="--", label="Buy & Hold")
-    ax[2].fill_between(info_series.index, info_series["dd_s"], 0,
-                    color="#c53030", alpha=0.30, linewidth=0, label="Strategie")
+    ax[2].fill_between(
+        info_series.index, info_series["dd_s"], 0,
+        color="#c53030", alpha=0.30, linewidth=0, label="Strategie"
+    )
 
     for number in range(3):
         ax[number].legend()
 
-    fig.text(0.01, -0.01, "Quelle: Synthetisch erstellte Daten - Signal am Schlusskurs, Position ab Folgetag; keine Transaktionskosten, Zins 0.",
-            fontsize=8, color="#718096", ha="left", va="top")
+    fig.text(
+        0.01, -0.01,
+        "Quelle: Synthetisch erstellte Daten "
+        "- Signal am Schlusskurs, Position ab Folgetag; keine Transaktionskosten, Zins 0.",
+        fontsize=8, color="#718096", ha="left", va="top"
+    )
     PLOT_ORDNER.mkdir(parents=True, exist_ok=True)
     fig.savefig(PLOT_ORDNER / f"chart_{ticker}_{start_date}_{end_date}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
